@@ -9,6 +9,12 @@
 | Données | volume Docker `revue-ocpv-data` monté sur `/app/data` (éditions, sauvegardes, PDF) — conservé à chaque mise à jour |
 | Configuration | onglet **Environment** de l'application (équivalent du `.env`) |
 
+## Connexion
+Page de connexion : https://presseocpv.egrenier.ci/connexion (version 1.2.1, `src/connexion.js`).
+Les comptes sont ceux de `AUTH_USERS`. **Attention** : une future version fournie par l'équipe OCPV
+(zip) écrasera `src/server.js`, `src/connexion.js` et `public/index.html` ; demander que ces
+adaptations 1.2.1 soient reprises dans leur version de référence, ou les réappliquer.
+
 ## Réglages à faire dans Dokploy (onglet Environment)
 - `ANTHROPIC_API_KEY` : clé de l'API Claude de l'OCPV (console.anthropic.com), avec recherche web autorisée et limite de dépense.
 - `AUTH_USERS` : comptes `identifiant:motdepasse:Nom affiché` séparés par `;` (deux comptes créés avec des mots de passe aléatoires : `conseiller`, `jphoro`).

@@ -2,7 +2,6 @@
 import express from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import cron from 'node-cron';
 import { cfg } from './config.js';
 import { ensureSeed, read, save } from './store.js';
@@ -11,6 +10,7 @@ import { editionPdf } from './pdf.js';
 import { runRoutine, state } from './routine.js';
 import { archivePdf } from './pdf.js';
 import { sendRevue, mailEnabled } from './mail.js';
+import { installer, boutonDeconnexion } from './connexion.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -20,22 +20,17 @@ app.set('trust proxy', 1);
 const VERSION = (await fs.readFile(path.join(cfg.root, 'VERSION'), 'utf8').catch(() => '?')).trim();
 app.get('/healthz', (_q, r) => r.json({ ok: true, version: VERSION }));
 
-// --- Authentification simple (HTTP Basic) si AUTH_USER/AUTH_PASS sont définis ---
-const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
-app.use((req, res, next) => {
-  if (!cfg.users.length) { req.user = { user: '', name: '' }; return next(); }
-  const [u, p] = Buffer.from((req.headers.authorization || '').replace(/^Basic /, ''), 'base64').toString().split(/:(.*)/s);
-  const acc = u && cfg.users.find((x) => same(u, x.user) && same(p || '', x.pass || ''));
-  if (acc) { req.user = acc; return next(); }
-  res.set('WWW-Authenticate', 'Basic realm="Revue de presse OCPV", charset="UTF-8"').status(401).send('Authentification requise');
-});
+// --- Connexion : page dédiée + session par cookie (HTTP Basic accepté pour les scripts) ---
+installer(app, express);
 
 app.use(express.json({ limit: '15mb' }));
 
 // --- Interface : index.html servi avec l'adresse de l'API injectée ---
-app.get(['/', '/index.html'], async (_q, res) => {
+app.get(['/', '/index.html'], async (req, res) => {
   const html = await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
-  res.type('html').set('Cache-Control', 'no-store').send(html.replace('<meta name="revue-api" content="">', '<meta name="revue-api" content="api">'));
+  res.type('html').set('Cache-Control', 'no-store').send(html
+    .replace('<meta name="revue-api" content="">', '<meta name="revue-api" content="api">')
+    .replace('</body>', (cfg.users.length ? boutonDeconnexion(req.user) : '') + '</body>'));
 });
 app.use(express.static(cfg.publicDir, { index: false }));
 

@@ -1,6 +1,6 @@
 {
   "name": "revue-presse-ocpv",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Revue de presse quotidienne de l'OCPV — outil d'édition, recherche automatique par Claude et export PDF",
   "type": "module",
   "main": "src/server.js",
