@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revue de presse OCPV</title>
+<meta name="revue-version" content="1.2.0">
+<meta name="revue-api" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style data-keep>
+/* VOICE: formal internal briefing for a Director General — calm, exact, newspaper-desk discipline.
+   IDEA: the printed press panorama (Veilleur des médias) re-cut as an OCPV cabinet note.
+   PICTURE: the A4 sheet itself — cover with "l'essentiel", sommaire, one fiche per article.
+   COLOUR and TYPE: vivrier green #0e5a3a dominant, white sheet, Ivorian orange #e07a1f accent; Libre Franklin + Source Sans 3.
+   LAYOUT: toolbar on top (screen only), centered A4 sheets below, editor drawer replaces the sheet when editing. */
+:root{color-scheme:light dark;--bg:light-dark(#e9efec,#0c1712);--ink:light-dark(#14201a,#e6efe9);--g:#0e5a3a;--o:#e07a1f;--mute:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#d5dfda,#2a3a32);--panel:light-dark(#ffffff,#13231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,12px);background:var(--g);color:#fff}
+.bar h1{font:700 17px/1.2 "Libre Franklin",sans-serif;margin:0 12px 0 0;flex:1 1 220px}
+.bar select,.bar button{min-height:44px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 12px;cursor:pointer}
+.bar select option{color:#111}
+.bar button.pri{background:var(--o);border-color:var(--o);font-weight:700}
+.bar button:focus-visible,.ed button:focus-visible,.ed input:focus-visible,.ed textarea:focus-visible,.ed select:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.stat{font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:#fff;white-space:nowrap}
+.st-brouillon{color:#8a4300;background:#ffe9d2}.st-validee{color:#0b5a32;background:#d8f0e2}.st-transmise{color:#1f3b63;background:#dfe9f7}
+.val{display:none;padding:14px max(3vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}.val.on{display:block}
+.val .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:980px}
+.val label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.val input,.val textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:transparent;color:var(--ink)}
+.val button{min-height:44px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer;margin:10px 8px 0 0}
+.val button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.projet-band{background:#fff1e3;color:#8a4300;border:1px solid #f0c9a0;border-radius:6px;padding:8px 12px;font-weight:700;margin:0 0 14px}
+.doc.projet .pg{background-image:repeating-linear-gradient(-30deg,transparent 0 220px,rgba(224,122,31,.05) 220px 260px)}
+.visa{border:1px solid #b9dcc8;background:#effaf4;border-radius:6px;padding:8px 12px;margin:0 0 14px;font-size:13.5px}
+.msg{padding:8px max(3vw,12px);background:#fff3e6;color:#5a2d00;font-size:15px;display:none}
+.msg.on{display:block}
+.wrap{padding:24px 12px 60px}
+/* ---- the printed sheet ---- */
+.doc{width:min(210mm,100%);margin:0 auto;background:#fff;color:#14201a;box-shadow:0 6px 30px #0002;font-size:14.5px;line-height:1.5}
+.pg{padding:16mm 15mm 14mm;position:relative}
+.pg+.pg{border-top:1px dashed #cfd8d3}
+.brk{page-break-before:always;break-before:page}
+.mast{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid var(--g);padding-bottom:10px}
+.logo{display:flex;gap:10px;align-items:center}
+.logo b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--g);color:#fff;font:800 15px "Libre Franklin",sans-serif;letter-spacing:.5px}
+.logo span{font-size:11.5px;line-height:1.25;color:#33443b;max-width:210px}
+.dt{text-align:right;font-weight:700;color:var(--g);font-size:13px}
+.cover h2{font:800 34px/1.05 "Libre Franklin",sans-serif;margin:26px 0 4px;color:#0b2d1e;text-wrap:balance}
+.cover .sub{color:#4d5d55;margin:0 0 18px}
+.dest{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13.5px;margin-bottom:18px}
+.dest dt{color:#5b6b63}.dest dd{margin:0;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #d5dfda;border-radius:6px;margin:0 0 18px}
+.kpi div{padding:10px 12px;border-left:1px solid #d5dfda}.kpi div:first-child{border-left:0}
+.kpi strong{display:block;font:800 26px/1 "Libre Franklin",sans-serif;color:var(--g)}
+.kpi small{font-size:12px;color:#4d5d55}
+.ess{background:#eef5f1;border-radius:6px;padding:14px 16px 6px}
+.ess h3,.sec h3{font:700 16px "Libre Franklin",sans-serif;margin:0 0 8px;color:#0b2d1e}
+.ess li{margin-bottom:8px}
+.som h3{font:800 26px "Libre Franklin",sans-serif;margin:18px 0 10px;text-align:center}
+.rub{font:700 17px "Libre Franklin",sans-serif;color:#0b2d1e;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid #cfd8d3}
+.som ol{list-style:none;padding:0;margin:0}
+.som li{padding:5px 0 5px 14px;break-inside:avoid}
+.som li a{color:#1d2b24;font-weight:600;text-decoration:none}
+.som li small{display:block;color:#6a7a72;font-size:12px}
+.fiche{break-inside:auto}.fiche.cont{break-inside:avoid;padding-top:6mm}.doc .pg.cont{border-top:1px solid #d5dfda}
+.fh{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:12px;color:#3d4c44;border-bottom:1px solid #d5dfda;padding-bottom:8px;margin-bottom:10px;break-inside:avoid}
+.fh .media{font:800 20px "Libre Franklin",sans-serif;color:var(--g)}
+.fh dl{display:grid;grid-template-columns:auto 1fr;gap:0 8px;margin:4px 0 0}.fh dt{color:#6a7a72}.fh dd{margin:0}
+.tags{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.t-positive{background:#d8f0e2;color:#0b5a32}.t-neutre{background:#eceff0;color:#3e4a50}.t-negative{background:#fbe0dc;color:#8d1d10}
+.p-Directe{background:var(--g);color:#fff}.p-Indirecte{background:#fde9d6;color:#7a3a00}.p-Veille{background:#eef2f7;color:#334a66}
+.surt{font-size:13px;color:#4d5d55;margin:0}
+.fiche h4{font:800 22px/1.15 "Libre Franklin",sans-serif;margin:2px 0 10px;color:#0b2d1e;text-wrap:balance}
+.fiche p{margin:0 0 8px;text-align:justify}
+.cles{margin:6px 0 8px;padding-left:18px}.cles li{margin-bottom:3px}
+.rq{border:1px solid #f0c9a0;background:#fff7ef;border-radius:6px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.rq b{color:#8a4300}
+.rep{font-size:12.5px;color:#55655d}
+.sep{height:1px;background:#d5dfda;margin:16px 0}
+.sec ol{padding-left:20px}.sec li{margin-bottom:8px}
+.ecart{font-size:12.5px;color:#55655d;columns:2;column-gap:24px;padding-left:16px}
+.sign{margin-top:22px;text-align:right;font-weight:700}
+.foot{margin-top:18px;padding-top:6px;border-top:1px solid #d5dfda;font-size:11px;color:#7a8a82;display:flex;justify-content:space-between}
+/* ---- editor ---- */
+.ed{width:min(980px,100%);margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.ed h2{font:700 20px "Libre Franklin",sans-serif;margin:0 0 12px}
+.ed label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+.ed input,.ed select,.ed textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:transparent;color:var(--ink)}
+.ed textarea{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.art{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
+.art .ah{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.art .ah strong{flex:1}
+.ed button{min-height:44px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;cursor:pointer}
+.ed .pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.imp{border:2px dashed var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.hint{font-size:13.5px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){.pg{padding:20px 16px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi div:nth-child(3){border-left:0}.cover h2{font-size:28px}.fh{grid-template-columns:1fr}.tags{flex-direction:row;flex-wrap:wrap;align-items:flex-start}.ecart{columns:1}}
+@page{size:A4;margin:12mm 0 12mm}
+.doc.printing .pg+.pg{border-top:0}
+@media print{.pg{padding:0 15mm}.pg.cont{padding-top:6mm;margin-top:6mm}.bar,.msg,.ed{display:none!important}.wrap{padding:0}.doc{box-shadow:none;width:auto}.pg+.pg{border-top:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <h1>Revue de presse OCPV</h1>
+  <span id="stat" class="stat" role="status"></span>
+  <select id="sel" aria-label="Choisir l'édition"></select>
+  <button id="bView" hidden>Aperçu</button>
+  <button id="bEdit">Modifier</button>
+  <button id="bNew">Nouvelle édition</button>
+  <button id="bVal" hidden>Valider pour la DG</button>
+  <button id="bTrans" hidden>Marquer comme transmise</button>
+  <button id="bReopen" hidden>Rouvrir</button>
+  <button id="bPdf" class="pri">Télécharger le PDF</button>
+  <button id="bRun" hidden>Lancer la recherche du jour</button>
+  <button id="bSave" hidden>Enregistrer</button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<form class="val" id="valBox" aria-label="Validation de l'édition">
+  <strong>Valider l'édition avant transmission à Madame la Directrice Générale</strong>
+  <p class="hint" style="margin:4px 0 10px">Vérifiez les fiches, l'essentiel et les recommandations. Après validation, le PDF ne porte plus la mention « Projet ». Toute modification ultérieure annule la validation.</p>
+  <div class="row"><div><label for="vVisa">Visa (nom et fonction)</label><input id="vVisa" required placeholder="ex. Jean-Pierre HORO, Chargé de communication"></div>
+  <div><label for="vObs">Observation (facultatif)</label><input id="vObs" placeholder="ex. RAS / à évoquer en réunion de direction"></div></div>
+  <button type="submit" class="pri">Confirmer la validation</button><button type="button" id="vCancel">Annuler</button>
+</form>
+<div class="wrap">
+  <div class="doc" id="doc"></div>
+  <form class="ed" id="ed" hidden></form>
+</div>
+
+<script type="application/json" id="data" data-keep>
+{"meta": {"sigle": "OCPV", "organisme": "Office d'aide à la Commercialisation des Produits Vivriers", "tutelle": "Ministère du Commerce, de l'Industrie et de l'Artisanat", "destinataire": "Madame la Directrice Générale", "auteur": "Le Conseiller Technique", "validateur": "Jean-Pierre HORO, Chargé de communication"}, "editions": [{"date": "2026-12-01", "periode": "du lundi 30 novembre (matin) au mardi 1er décembre 2026", "source": "Recherche en ligne du Conseiller Technique – presse ivoirienne (sites et agences)", "essentiel": ["Aucun article de presse en ligne consacré à l'OCPV ou à sa Directrice Générale n'a été publié dans la fenêtre du 30 novembre au 1er décembre au matin. La couverture de l'atelier de Yamoussoukro sur le projet d'arrêté interministériel (presse du 28 au 30 novembre) reste la référence ; elle figure dans l'édition du 30 novembre.", "Le Ministre de tutelle a ouvert le 30 novembre la première Semaine de la ZLECAf : il appelle à diversifier et transformer les exportations, tout en relevant la dépendance aux importations de denrées comme le riz.", "Les prix plafonds des carburants pour décembre sont publiés (gasoil à 725 FCFA le litre) : un paramètre à suivre pour le coût d'acheminement des vivriers vers les marchés.", "L'annonce des marchés de gros et relais du Gontougo (Tabagne, 29 novembre) continue d'être reprise en ligne (linfodrome.com) ; elle est déjà traitée dans l'édition précédente."], "articles": [{"id": "auto-t1", "origine": "auto", "rub": "tutelle", "media": "afriksoir.net", "date": "30/11/2026", "pages": "En ligne", "periodicite": "Site d'information", "surface": "—", "nature": "Article de fond", "auteur": "Prince Beganssou", "tonalite": "positive", "pertinence": "Indirecte", "surtitre": "Commerce intra-africain – 1re Semaine de la ZLECAf", "titre": "ZLECAf : Kalil Konaté appelle les entreprises ivoiriennes à accélérer la conquête du marché africain", "resume": "Le Ministre du Commerce, de l'Industrie et de l'Artisanat a ouvert le 30 novembre à Abidjan la première Semaine de la Zone de libre-échange continentale africaine, organisée jusqu'au 2 décembre. Il a invité les entreprises à diversifier leurs exportations, à transformer davantage sur place et à cibler en priorité les marchés proches. Il a annoncé la publication de textes d'application et la simplification des formalités. Il a par ailleurs relevé que le pays importe massivement certaines denrées, dont le riz, tout en exportant des produits peu transformés.", "cles": ["Marché continental de plus de 1,4 milliard de consommateurs", "Cacao et or : plus de 40 % des exportations ivoiriennes", "Semaine de la ZLECAf du 30 novembre au 2 décembre 2026"], "remarque": "L'ouverture régionale concerne aussi les flux de vivriers vers les pays voisins, que l'OCPV encadre par l'APE désormais dématérialisée. La Semaine peut servir de tribune pour rappeler l'équilibre entre exportations et approvisionnement du marché national, message déjà porté par la DG.", "reprises": "", "lien": "https://afriksoir.net/zlecaf-kalil-konate-appelle-les-entreprises-ivoiriennes-a-la-conquete-du-marche-africain/"}, {"id": "auto-v1", "origine": "auto", "rub": "veille", "media": "l-frii.com", "date": "01/12/2026", "pages": "En ligne", "periodicite": "Site d'information", "surface": "—", "nature": "Brève", "auteur": "Diane A.", "tonalite": "neutre", "pertinence": "Veille", "surtitre": "Énergie – prix plafonds de décembre", "titre": "Carburants et gaz butane : les prix annoncés en Côte d'Ivoire pour décembre 2026", "resume": "Le site relaie les prix plafonds fixés par le ministère des Mines, du Pétrole et de l'Énergie pour la période du 1er au 31 décembre 2026. Le gasoil est fixé à 725 FCFA le litre et le super sans plomb à 905 FCFA. La bouteille de gaz butane de 12,5 kg est vendue 5 200 FCFA et celle de 6 kg 2 000 FCFA.", "cles": ["Gasoil : 725 FCFA/l ; super : 905 FCFA/l ; pétrole lampant : 780 FCFA/l", "Butane : 2 000 FCFA (6 kg), 5 200 FCFA (12,5 kg)"], "remarque": "Le prix du gasoil conditionne le coût du transport des produits vivriers des zones de production vers les marchés. L'article ne précise pas l'évolution par rapport à novembre : à vérifier avant tout usage dans une note sur les prix.", "reprises": "", "lien": "https://l-frii.com/carburants-et-gaz-butane-les-prix-annonces-en-cote-divoire-pour-decembre-2026/"}], "recommandations": ["Profiter de la Semaine de la ZLECAf (jusqu'au 2 décembre) pour faire valoir, auprès du Cabinet, le dispositif APE dématérialisé comme outil d'équilibre entre exportations de vivriers et approvisionnement national.", "Préparer une courte note de position sur la commercialisation du riz local par les marchés de proximité, en écho au constat ministériel sur les importations de riz.", "Intégrer le prix du gasoil de décembre au suivi des coûts de transport du Système d'information sur les marchés (E-Grenier), et vérifier l'évolution par rapport à novembre.", "Poursuivre la diffusion de la fiche « éléments de langage » aux rédactions, l'orthographe du nom de la DG restant variable dans la presse.", "Gontougo : maintenir la démarche de positionnement de l'OCPV sur le marché de gros de Bondoukou et les marchés relais, au vu des reprises persistantes de l'annonce."], "ecartes": ["Adayé Kessié – annonce des marchés de gros du Gontougo (linfodrome.com, 29/11) : événement déjà couvert dans l'édition du 30/11", "Sublime Côte d'Ivoire – audit touristique (afriksoir.net, 30/11)", "Budget 2027 du ministère de l'Agriculture (aip.ci, koaci.com) : antérieur à la fenêtre", "Digitalisation de l'APE (fratmat.info, aip.ci) : articles antérieurs à la fenêtre"], "statut": "brouillon"}, {"date": "2026-11-30", "periode": "du vendredi 27 au lundi 30 novembre 2026", "source": "Panorama de presse « Veilleur des médias » du 30/11/2026 (48 pages, 37 articles)", "essentiel": ["L'atelier de Yamoussoukro sur le projet d'arrêté interministériel portant organisation du circuit de commercialisation des produits vivriers a été largement couvert : 4 quotidiens, dont 3 à la Une (Fraternité Matin, Le Rassemblement, Soir Info). La tonalité est entièrement positive.", "Les messages clés de la Directrice Générale sont bien relayés : près de 30 % de pertes post-récolte, mission de l'OCPV de structurer, réguler et moderniser la commercialisation, et nécessité d'un arrêté interministériel parce que « l'OCPV ne peut réussir seul ».", "Le Ministre de tutelle a annoncé dans le Gontougo environ 40 milliards FCFA d'infrastructures marchandes (un marché de gros à Bondoukou et trois marchés relais) pour rendre les produits vivriers disponibles dans toute la région. L'OCPV est directement concerné.", "Plusieurs erreurs sont à corriger auprès des rédactions : le nom de la DG (« Aïchatou » ou « Aïssatou »), le nombre de marchés pilotes achevés (30 ou 36), les dates de l'atelier et le nom du partenaire LADYAGRI."], "articles": [{"id": "a1", "rub": "ocpv", "media": "Fraternité Matin", "date": "30/11/2026", "pages": "14, 1", "periodicite": "Quotidien", "surface": "35 %", "nature": "Une et article", "auteur": "Edgar Yéboué", "tonalite": "positive", "pertinence": "Directe", "surtitre": "Secteur vivrier / Circuit de commercialisation", "titre": "Le corps préfectoral s'approprie la procédure", "resume": "Le quotidien gouvernemental rend compte de l'atelier des 26 et 27 novembre à Yamoussoukro. Organisé par l'OCPV avec Ladyagri à l'intention du corps préfectoral, il a porté sur l'examen et l'enrichissement du projet d'arrêté interministériel. La DG y dénonce les maillons informels et les circuits opaques « entre le champ et l'assiette », et rappelle la mission de structuration, de régulation et de modernisation confiée à l'OCPV. Le préfet de région de la Nawa, Kouamé Bi Kalou Clément, représentant le Ministre, inscrit l'initiative dans la vision présidentielle de souveraineté alimentaire et de préservation du pouvoir d'achat.", "cles": ["Pertes post-récolte d'environ 30 %, avec un impact sur les revenus des producteurs et sur les prix", "155 marchés de proximité, dont 30 sites pilotes achevés, équipés et dotés d'une flotte logistique", "Accompagnement de l'Union européenne et du consortium OCPV-Ladyagri"], "remarque": "Le nom de la DG est orthographié « Aïchatou Koné ».", "reprises": ""}, {"id": "a2", "rub": "ocpv", "media": "Soir Info", "date": "30/11/2026", "pages": "1, 7", "periodicite": "Quotidien", "surface": "59 %", "nature": "Une et article", "auteur": "Camille Siaba", "tonalite": "positive", "pertinence": "Directe", "surtitre": "Organisation de la commercialisation du vivrier", "titre": "L'Ocpv réunit les préfets de région à Yamoussoukro", "resume": "C'est l'article le plus complet (59 % de surface). L'objectif de l'atelier est de consolider le projet pour en faire un texte réglementaire. Le représentant du Ministre insiste sur la pleine fonctionnalité des infrastructures, car plusieurs marchés de proximité restent sous-exploités face aux circuits informels. Il souligne aussi le rôle des préfets et des Forces de défense et de sécurité (gendarmerie, police, douanes). Pour la DG, les marchés de proximité ne donneront pas les résultats attendus sans une organisation efficace des circuits qui les alimentent. Elle salue les Comités de gestion (COGES).", "cles": ["36 marchés pilotes achevés et équipés (camions de 5 tonnes, tricycles, centres de collecte et de groupage)", "Programme SAFAF cofinancé par l'UE : 10 millions d'euros (environ 6,5 milliards FCFA)", "Trois axes : gouvernance et cadres réglementaires, productivité et compétitivité, sécurité alimentaire et résilience"], "remarque": "Le nom de la DG est orthographié « Aïssatou Koné ». Le chiffre de 36 marchés pilotes contredit celui de Fraternité Matin (30).", "reprises": ""}, {"id": "a3", "rub": "ocpv", "media": "Le Rassemblement", "date": "30/11/2026", "pages": "4, 1", "periodicite": "Quotidien", "surface": "33 %", "nature": "Une et article", "auteur": "Roland Konan", "tonalite": "positive", "pertinence": "Directe", "surtitre": "Sécurisation du vivrier", "titre": "L'OCPV et le corps préfectoral voient plus loin", "resume": "L'article met l'accent sur la feuille de route fixée par le représentant du Ministre : produire un texte consensuel, robuste et immédiatement applicable, à soumettre à la cosignature de quatre ministres. Le texte devra prévoir des mécanismes de police administrative, de contrôle routier, de traçabilité et de sanctions contre les circuits clandestins. L'atelier doit aussi diagnostiquer les insuffisances logistiques et administratives qui favorisent le contournement des marchés. Le partenariat SAFAF est présenté en détail.", "cles": ["Cosignataires prévus : Commerce, Intérieur, Ressources animales et halieutiques, Agriculture", "SAFAF : 4 ans, financement UE, 7 régions ; filières maraîchères, manioc et dérivés, banane plantain", "Ladyagri : ONG basée à Bruxelles, active dans 17 pays africains"], "remarque": "Le nom de la DG est orthographié « Aïssatou Koné ». Le partenaire est écrit « LEDIAGRI » et le coordonnateur adjoint du SAFAF est nommé « N'goran Charles » (« N'Guessan Charles » dans Soir Info).", "reprises": ""}, {"id": "a4", "rub": "ocpv", "media": "Le Patriote", "date": "28/11/2026", "pages": "7", "periodicite": "Quotidien", "surface": "36 %", "nature": "Article de fond", "auteur": "Kouamé Wa", "tonalite": "positive", "pertinence": "Directe", "surtitre": "Yamoussoukro / Secteur vivrier", "titre": "L'OCPV veut moderniser le circuit de commercialisation des produits vivriers", "resume": "Premier titre à couvrir l'événement. Il reprend l'argumentaire de la DG : la commercialisation est une chaîne transversale qui touche l'agriculture, le commerce, les infrastructures, la santé, les finances, les collectivités et les forces de l'ordre, d'où la nécessité d'un arrêté interministériel. Le préfet Kouamé Bi relie l'initiative au PS-GOUV porté par le Premier ministre.", "cles": ["Citation de la DG : « L'OCPV ne peut réussir seul à mener ce combat. »", "Rôle déterminant des préfets de région pour la mise en œuvre du texte"], "remarque": "L'atelier est daté du 25 au 26 novembre (26 et 27 selon Fraternité Matin). Le nom de la DG est orthographié « Aïchatou Koné ».", "reprises": ""}, {"id": "b1", "rub": "tutelle", "media": "aip.ci", "date": "29/11/2026", "pages": "En ligne", "periodicite": "Agence de presse", "surface": "—", "nature": "Article de fond", "auteur": "Memel Franck Alain", "tonalite": "positive", "pertinence": "Directe", "surtitre": "Festival Adayé Kessié – Tabagne", "titre": "40 milliards FCFA annoncés pour des infrastructures marchandes dans le Gontougo", "resume": "Le Ministre Ibrahim Kalil Konaté, qui représentait le Vice-Premier Ministre Téné Birahima Ouattara, a annoncé environ 40 milliards FCFA d'investissements dans des infrastructures marchandes. Sont prévus un marché de gros à Bondoukou et des marchés relais à Yaokro, à Boukro et dans une troisième localité. L'objectif affiché est de rendre les produits vivriers disponibles partout dans le Gontougo et de lutter contre la vie chère.", "cles": ["Coût estimé d'environ 5,7 milliards FCFA par marché relais", "Les infrastructures marchandes sont présentées comme un levier « intangible » de la lutte contre la vie chère"], "remarque": "Ces nouveaux marchés devront s'inscrire dans le circuit défini par le futur arrêté. Il est opportun que l'OCPV se positionne dès la conception.", "reprises": "Reprises : L'Intelligent d'Abidjan (30/11, p. 6 et Une, « Quatre marchés annoncés dans le Gontougo ») ; afriksoir.net (29/11) ; Le Matin et Le Sursaut (30/11, angle protocolaire)."}, {"id": "b2", "rub": "tutelle", "media": "Fraternité Matin", "date": "30/11/2026", "pages": "18, 1", "periodicite": "Quotidien", "surface": "56 %", "nature": "Une et article", "auteur": "", "tonalite": "positive", "pertinence": "Indirecte", "surtitre": "Odienné / Autonomisation de la femme", "titre": "Une usine de plus d'un milliard de FCFA pour valoriser le riz local", "resume": "Le ministre délégué chargé des Productions vivrières, Bernard Kini Comoé, a inauguré le 28 novembre l'usine des femmes d'Odienné, sur l'axe Odienné-Boundiali. Sa capacité est de 15 tonnes de riz par jour. La ministre Nassénéba Touré appelle les commerçantes, les restauratrices et les cantines scolaires à privilégier le riz local.", "cles": ["120 emplois directs et 400 emplois indirects annoncés", "78,5 milliards FCFA prévus via les projets Folon-Kabadougou et Wassoulou (aménagements hydroagricoles)"], "remarque": "Il y a là une opportunité d'écoulement du riz local par le réseau des marchés de proximité.", "reprises": ""}, {"id": "c1", "rub": "veille", "media": "Le Franc Tireur", "date": "30/11/2026", "pages": "5, 1", "periodicite": "Quotidien", "surface": "41 %", "nature": "Une et article", "auteur": "L.S", "tonalite": "neutre", "pertinence": "Veille", "surtitre": "Secteur informel ivoirien", "titre": "20 000 milliards de francs échappent au contrôle fiscal de l'État", "resume": "Selon le journal, le secteur informel pèse environ 45 % du PIB et occupe près de 10 millions de personnes. L'éditorialiste plaide pour une régulation qui accompagne les petits acteurs plutôt que de les étouffer.", "cles": [], "remarque": "Ce débat rejoint celui des circuits informels du vivrier. Les volets « sanctions » et « contrôle routier » du futur arrêté devront être expliqués avec pédagogie.", "reprises": ""}, {"id": "c2", "rub": "veille", "media": "aip.ci", "date": "29/11/2026", "pages": "En ligne", "periodicite": "Agence de presse", "surface": "—", "nature": "Article de fond", "auteur": "", "tonalite": "neutre", "pertinence": "Veille", "surtitre": "Grands-Ponts – Identification des entreprenants", "titre": "Les femmes et les jeunes représentent la majorité des entreprenants recensés", "resume": "La restitution de l'opération d'identification et d'enrôlement des entreprenants à Dabou indique que les femmes représentent 69 % des acteurs recensés et les moins de 40 ans 76 %. Les données doivent alimenter le fichier national des entreprenants et orienter les politiques commerciales.", "cles": [], "remarque": "Ce fichier est une source potentielle pour mieux connaître les commerçantes du vivrier : un rapprochement avec les bases de l'OCPV est à étudier.", "reprises": ""}, {"id": "c3", "rub": "veille", "media": "Le Direct", "date": "30/11/2026", "pages": "4, 1", "periodicite": "Quotidien", "surface": "97 %", "nature": "Une et article", "auteur": "Omer Boty Koffi", "tonalite": "negative", "pertinence": "Veille", "surtitre": "Insalubrité dans la boulangerie", "titre": "Onze établissements fermés à l'issue des contrôles sanitaires", "resume": "La police sanitaire du ministère de l'Hygiène publique a fermé onze établissements de production alimentaire, principalement pour insalubrité, absence de certificat de l'INHP et manque d'hygiène du personnel.", "cles": [], "remarque": "La salubrité des lieux de distribution alimentaire est une préoccupation montante. La vigilance s'impose sur l'hygiène des marchés de proximité et des centres de groupage.", "reprises": ""}, {"id": "c4", "rub": "veille", "media": "Le Bélier", "date": "30/11/2026", "pages": "5, 1", "periodicite": "Quotidien", "surface": "54 %", "nature": "Une et article", "auteur": "", "tonalite": "neutre", "pertinence": "Veille", "surtitre": "Services essentiels et droits des usagers", "titre": "À Abidjan, huit pays africains sonnent la mobilisation pour protéger les consommateurs", "resume": "Les associations de consommateurs de huit pays, réunies à l'initiative de l'UFC-CI, réclament la transparence tarifaire, des services essentiels de qualité et un règlement plus rapide des litiges.", "cles": [], "remarque": "Le thème du pouvoir d'achat est en toile de fond. Les associations de consommateurs sont des alliés possibles du discours sur la régulation des circuits du vivrier.", "reprises": ""}], "recommandations": ["Adresser aux rédactions une fiche « éléments de langage et chiffres clés » : orthographe exacte du nom de la Directrice Générale, nombre officiel de marchés pilotes achevés (30 ou 36, à confirmer), dates de l'atelier, dénomination LADYAGRI et programme SAFAF.", "Valoriser la couverture : diffuser un press-book de l'atelier sur le site et les réseaux sociaux de l'OCPV, et le transmettre au Cabinet du Ministre du Commerce.", "Gontougo : saisir le Cabinet pour positionner l'OCPV sur la conception et l'exploitation du marché de gros de Bondoukou et des trois marchés relais (mode de gestion, COGES, intégration au circuit du futur arrêté).", "Arrêté interministériel : finaliser la note de restitution de l'atelier et proposer un chronogramme de validation et de cosignature par les quatre ministres.", "Anticiper la communication auprès des commerçants et des transporteurs sur les volets « contrôle routier » et « sanctions contre les circuits clandestins », pour éviter toute crispation.", "Odienné : explorer avec le ministère délégué aux Productions vivrières l'écoulement du riz de l'usine des femmes par le réseau des marchés de proximité."], "ecartes": ["MIVA 2027 – artisanat (Tribune Ivoire, aip.ci, afriksoir.net)", "AEZO – zones économiques spéciales (Liberté, Rhdp News, fratmat.info, L'Avenir, RHDP 24)", "Prix ivoirien de la qualité (Fraternité Matin)", "SIETTA 2026 – anacarde et karité (Afrikchallenges, L'Avenir, Le Matin)", "Coopération Côte d'Ivoire-Chine (RHDP 24)", "Port d'Abidjan – blanchiment (Liberté)", "Adayé Kessié – volet culturel (La Régionale, Tribune Ivoire, Le Matin, Le Sursaut)", "Carte sanitaire de Niakara (Le Patriote)"], "statut": "brouillon"}]}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" data-keep></script>
+<script data-keep>
+{
+const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APP_VERSION='1.2.0';
+const API=(document.querySelector('meta[name=revue-api]')||{}).content||'';
+let ETAG=null;
+let S=JSON.parse($('#data').textContent);
+let DRAFT=null;try{const d=localStorage.getItem('ocpv-revue-draft');if(d&&d!==JSON.stringify(S))DRAFT=JSON.parse(d)}catch(e){}
+const RUB={ocpv:"L'OCPV dans la presse",tutelle:"Tutelle, infrastructures marchandes et filières vivrières",veille:"Veille sectorielle"};
+const TON={positive:'Tonalité positive',neutre:'Tonalité neutre',negative:'Tonalité négative'};
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const longDate=iso=>{const d=new Date(iso+'T12:00:00');return isNaN(d)?iso:`${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`};
+let cur=0,mode='view',dirty=false,artifactCap=null,dlCap=null,sampleCap=null;
+const msg=(t,ms=6000)=>{const m=$('#msg');m.textContent=t;m.classList.toggle('on',!!t);clearTimeout(msg.t);if(t&&ms)msg.t=setTimeout(()=>m.classList.remove('on'),ms)};
+function sortEd(){S.editions.sort((a,b)=>b.date.localeCompare(a.date))}
+function fillSel(){sortEd();$('#sel').innerHTML=S.editions.map((e,i)=>`<option value="${i}">${esc(longDate(e.date))}</option>`).join('');$('#sel').value=cur}
+function renderDoc(){
+  const e=S.editions[cur],m=S.meta;if(!e){$('#doc').innerHTML='<div class="pg">Aucune édition.</div>';return}
+  const A=e.articles||[],byR=r=>A.filter(a=>a.rub===r);
+  const nO=byR('ocpv').length,nUne=byR('ocpv').filter(a=>/une/i.test(a.nature)).length,nT=byR('tutelle').length,nV=byR('veille').length;
+  const pos=A.length?Math.round(A.filter(a=>a.tonalite!=='negative').length/A.length*100):0;
+  const st=e.statut||'brouillon',V=e.validation||{};
+  const mast=`<div class="mast"><div class="logo"><b>${esc(m.sigle)}</b><span>${esc(m.organisme)}<br>${esc(m.tutelle)}</span></div><div class="dt">${esc(longDate(e.date)).replace(/^./,c=>c.toUpperCase())}<br><span style="font-weight:400;color:${st==='brouillon'?'#c0600f':'#5b6b63'}">${st==='brouillon'?'PROJET – non validé':'Diffusion restreinte'}</span></div></div>`;
+  const foot=p=>`<div class="foot"><span>Revue de presse ${esc(m.sigle)} – ${esc(e.date.split('-').reverse().join('/'))}</span><span>${p}</span></div>`;
+  let h=`<section class="pg cover">${mast}<h2>Revue de presse quotidienne</h2><p class="sub">Articles de presse relatifs à l'${esc(m.sigle)}, à sa tutelle et à la commercialisation des produits vivriers</p>
+  ${st==='brouillon'?`<div class="projet-band">PROJET – en attente de validation par le service communication</div>`:`<div class="visa"><b>Validée</b> par ${esc(V.visa)} le ${esc(fmtDT(V.le))}${V.obs?` – ${esc(V.obs)}`:''}${st==='transmise'&&e.transmission?`<br><b>Transmise</b> à ${esc(m.destinataire)} le ${esc(fmtDT(e.transmission.le))}`:''}</div>`}
+  <dl class="dest"><dt>À l'attention de</dt><dd>${esc(m.destinataire)}</dd><dt>Établie par</dt><dd>${esc(m.auteur)}</dd><dt>Période couverte</dt><dd>${esc(e.periode)}</dd><dt>Source</dt><dd>${esc(e.source)}</dd></dl>
+  <div class="kpi"><div><strong>${nO}</strong><small>articles sur l'${esc(m.sigle)}</small></div><div><strong>${nUne}</strong><small>à la Une</small></div><div><strong>${nT+nV}</strong><small>articles de contexte retenus</small></div><div><strong>${pos} %</strong><small>tonalité positive ou neutre</small></div></div>
+  <div class="ess"><h3>L'essentiel du jour</h3><ul>${(e.essentiel||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="som"><h3>Sommaire</h3>${Object.keys(RUB).map(r=>byR(r).length?`<div class="rub">${RUB[r]}</div><ol>${byR(r).map(a=>`<li><a href="#${esc(a.id)}">${esc(a.titre)}</a><small>${esc(a.media)} – ${esc(a.date)}${a.pertinence?' · pertinence '+esc(a.pertinence).toLowerCase():''}</small></li>`).join('')}</ol>`:'').join('')}
+  <div class="rub">Analyse et recommandations</div><ol><li><a href="#reco">Points d'attention et propositions d'actions</a></li></ol></div>${foot('Synthèse')}</section>`;
+  Object.keys(RUB).forEach(r=>byR(r).forEach((a,i)=>{
+    const first=i===0,last=i===byR(r).length-1;
+    h+=`<section class="pg fiche${first?' brk':' cont'}" id="${esc(a.id)}">${first?mast+`<div class="rub">${RUB[r]}</div>`:''}
+    <div class="fh"><div><div class="media">${esc(a.media)}</div><dl><dt>Date :</dt><dd>${esc(a.date)}</dd><dt>Page(s) :</dt><dd>${esc(a.pages)}</dd><dt>Périodicité :</dt><dd>${esc(a.periodicite)}</dd><dt>Surface :</dt><dd>${esc(a.surface)}</dd><dt>Nature :</dt><dd>${esc(a.nature)}</dd>${a.auteur?`<dt>Auteur :</dt><dd>${esc(a.auteur)}</dd>`:''}</dl></div>
+    <div class="tags"><span class="tag t-${esc(a.tonalite)}">${esc(TON[a.tonalite]||a.tonalite)}</span>${a.pertinence?`<span class="tag p-${esc(a.pertinence)}">Pertinence ${esc(a.pertinence).toLowerCase()}</span>`:''}</div></div>
+    ${a.surtitre?`<p class="surt">${esc(a.surtitre)}</p>`:''}<h4>${esc(a.titre)}</h4><p>${esc(a.resume)}</p>
+    ${(a.cles||[]).length?`<ul class="cles">${a.cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${a.remarque?`<div class="rq"><b>Commentaire du Conseiller Technique : </b>${esc(a.remarque)}</div>`:''}
+    ${a.reprises?`<p class="rep">${esc(a.reprises)}</p>`:''}${/^https:\/\//.test(a.lien||'')?`<p class="rep">Lien : <a href="${esc(a.lien)}">${esc(a.lien)}</a></p>`:''}${last?foot(RUB[r]):''}</section>`}));
+  h+=`<section class="pg sec brk" id="reco">${mast}<div class="rub">Analyse et recommandations</div><h3>Points d'attention et propositions d'actions</h3><ol>${(e.recommandations||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${(e.ecartes||[]).length?`<div class="sep"></div><h3>Autres sujets du panorama (hors périmètre)</h3><ul class="ecart">${e.ecartes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <p class="sign">${esc(m.auteur)}</p>${foot('Recommandations')}</section>`;
+  $('#doc').innerHTML=h;updateStatus();
+}
+/* ---------- editor ---------- */
+const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
+function field(lbl,key,val,type='input',opts){
+  const id='f-'+key;
+  if(type==='select')return `<div><label for="${id}">${lbl}</label><select id="${id}" data-k="${key}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  if(type==='textarea')return `<div style="grid-column:1/-1"><label for="${id}">${lbl}</label><textarea id="${id}" data-k="${key}">${esc(val)}</textarea></div>`;
+  return `<div><label for="${id}">${lbl}</label><input id="${id}" data-k="${key}" value="${esc(val)}"${type==='date'?' type="date"':''}></div>`;
+}
+function renderEd(){
+  const e=S.editions[cur],m=S.meta;
+  let h=`<h2>Modifier l'édition du ${esc(longDate(e.date))}</h2>
+  <div class="imp" id="addBox"><strong>Ajouter un article que vous avez trouvé</strong><p class="hint">Collez le texte de l'article (depuis le site, un PDF ou un journal scanné). Claude rédige la fiche (rubrique, résumé, tonalité, commentaire), vous la relisez puis vous enregistrez. Les articles ajoutés ici sont marqués « ajout du Conseiller » et ne sont jamais modifiés par la recherche automatique.</p>
+  <div class="g2"><div><label for="mMedia">Média</label><input id="mMedia" placeholder="ex. Soir Info"></div><div><label for="mDate">Date de parution</label><input id="mDate" placeholder="JJ/MM/AAAA"></div><div><label for="mPages">Page(s)</label><input id="mPages" placeholder="ex. 7, ou En ligne"></div><div><label for="mLien">Lien (facultatif)</label><input id="mLien" placeholder="https://…"></div></div>
+  <label for="mTxt">Texte de l'article</label><textarea id="mTxt" style="min-height:140px" placeholder="Collez ici le titre et le texte de l'article"></textarea>
+  <p><button type="button" class="pri" id="bOne">Rédiger la fiche avec Claude</button> <button type="button" id="bAdd">Saisir la fiche moi-même</button> <span class="hint" id="oneSt"></span></p></div>
+  <div class="imp"><strong>Import d'un panorama complet</strong><p class="hint">La recherche quotidienne sur la presse en ligne est faite chaque matin par une tâche programmée de Claude, qui remplit cette revue. Si vous recevez un panorama de presse (PDF ou texte), Claude y repère les articles utiles et les ajoute à l'édition, sans effacer ceux déjà présents.</p>
+  <input type="file" id="pdfIn" accept="application/pdf"><label for="pasteIn">…ou texte du panorama</label><textarea id="pasteIn" placeholder="Collez ici le texte du panorama"></textarea>
+  <p><button type="button" class="pri" id="bAi">Analyser avec Claude</button> <span class="hint" id="aiSt"></span></p></div>
+  <div class="g2">${field('Date de l\'édition','e.date',e.date,'date')}${field('Période couverte','e.periode',e.periode)}${field('Source','e.source',e.source)}${field('Destinataire','m.destinataire',m.destinataire)}${field('Signataire','m.auteur',m.auteur)}${field('Visa de validation par défaut','m.validateur',m.validateur||'')}</div>
+  <div class="g2">${field('L\'essentiel du jour (une idée par ligne)','e.essentiel',(e.essentiel||[]).join('\n'),'textarea')}</div>
+  <h2 style="margin-top:18px">Articles (${e.articles.length})</h2>`;
+  e.articles.forEach((a,i)=>{h+=`<div class="art" data-i="${i}"><div class="ah"><strong>${i+1}. ${esc(a.titre||'Nouvel article')}${a.origine==='manuel'?' <small class="hint">· ajout du Conseiller</small>':''}</strong><button type="button" data-act="up">↑</button><button type="button" data-act="down">↓</button><button type="button" data-act="del">Supprimer</button></div><div class="g2">
+    ${field('Rubrique','rub',a.rub,'select',Object.entries(RUB))}${field('Média','media',a.media)}${field('Date','date',a.date)}${field('Page(s)','pages',a.pages)}${field('Périodicité','periodicite',a.periodicite)}${field('Surface','surface',a.surface)}${field('Nature','nature',a.nature)}${field('Auteur','auteur',a.auteur)}
+    ${field('Tonalité','tonalite',a.tonalite,'select',[['positive','Positive'],['neutre','Neutre'],['negative','Négative']])}${field('Pertinence','pertinence',a.pertinence,'select',[['Directe','Directe'],['Indirecte','Indirecte'],['Veille','Veille']])}
+    ${field('Surtitre','surtitre',a.surtitre)}${field('Titre','titre',a.titre)}${field('Résumé','resume',a.resume,'textarea')}${field('Points clés (un par ligne)','cles',(a.cles||[]).join('\n'),'textarea')}${field('Commentaire du Conseiller Technique','remarque',a.remarque,'textarea')}${field('Lien vers l\'article (https://…)','lien',a.lien||'')}${field('Reprises par d\'autres médias','reprises',a.reprises,'textarea')}</div></div>`});
+  h+=`<p><button type="button" id="bSyn">Actualiser l'essentiel et les recommandations avec Claude</button> <span class="hint" id="synSt"></span></p>
+  <div class="g2">${field('Points d\'attention et recommandations (une par ligne)','e.recommandations',(e.recommandations||[]).join('\n'),'textarea')}${field('Sujets écartés (un par ligne)','e.ecartes',(e.ecartes||[]).join('\n'),'textarea')}</div>
+  <p><button type="button" class="pri" id="bDone">Terminer et voir l'aperçu</button></p>`;
+  $('#ed').innerHTML=h;
+}
+function readEd(){
+  const e=S.editions[cur];
+  $('#ed').querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k,art=el.closest('.art');
+    if(art){const a=e.articles[+art.dataset.i];a[k]=k==='cles'?lines(el.value):el.value}
+    else if(k.startsWith('m.'))S.meta[k.slice(2)]=el.value;
+    else{const kk=k.slice(2);e[kk]=['essentiel','recommandations','ecartes'].includes(kk)?lines(el.value):el.value}
+  });
+}
+const fmtDT=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+let ME={id:'',name:''},MAIL=false;
+const STL={brouillon:'Brouillon – à valider',validee:'Validée – prête pour la DG',transmise:'Transmise à la DG'};
+function journal(e,action){(e.journal=e.journal||[]).push({action,par:ME.id||'',le:new Date().toISOString()})}
+function updateStatus(){
+  const e=S.editions[cur];if(!e)return;const st=e.statut||'brouillon';
+  const b=$('#stat');b.textContent=STL[st];b.className='stat st-'+st;
+  $('#doc').classList.toggle('projet',st==='brouillon');
+  $('#bVal').hidden=st!=='brouillon';$('#bTrans').hidden=st!=='validee';$('#bReopen').hidden=st==='brouillon';
+  $('#bTrans').textContent=API&&MAIL?'Envoyer à la DG par e-mail':'Marquer comme transmise';
+}
+function unvalidate(e,why){if((e.statut||'brouillon')!=='brouillon'){e.statut='brouillon';delete e.validation;delete e.transmission;journal(e,why);msg("Cette modification annule la validation : l'édition devra être revalidée avant envoi à la DG.",9000);updateStatus()}}
+function markDirty(){unvalidate(S.editions[cur],'modification après validation');dirty=true;$('#bSave').hidden=false;try{localStorage.setItem('ocpv-revue-draft',JSON.stringify(S))}catch(e){}}
+function setMode(m){if(mode==='edit')readEd();mode=m;$('#doc').hidden=m!=='view';$('#ed').hidden=m!=='edit';$('#bView').hidden=m!=='edit';$('#bEdit').hidden=m==='edit';if(m==='edit')renderEd();else{const d=S.editions[cur]?.date;fillSel();cur=Math.max(0,S.editions.findIndex(x=>x.date===d));$('#sel').value=cur;renderDoc()}window.scrollTo(0,0)}
+$('#ed').addEventListener('input',()=>markDirty());
+$('#ed').addEventListener('submit',ev=>ev.preventDefault());
+$('#ed').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const e=S.editions[cur];
+  if(b.id==='bDone'){setMode('view');return}
+  if(b.id==='bAi'){runAi();return}
+  if(b.id==='bOne'){runOne();return}
+  if(b.id==='bSyn'){runSyn();return}
+  if(b.id==='bAdd'){readEd();e.articles.push({id:'m'+Date.now(),origine:'manuel',lien:$('#mLien').value.trim(),rub:'ocpv',media:$('#mMedia').value.trim(),date:$('#mDate').value.trim(),pages:$('#mPages').value.trim(),periodicite:'',surface:'',nature:'Article de fond',auteur:'',tonalite:'neutre',pertinence:'Directe',surtitre:'',titre:'',resume:'',cles:[],remarque:'',reprises:''});markDirty();renderEd();[...document.querySelectorAll('#ed .art')].pop()?.scrollIntoView({block:'center'});return}
+  const art=b.closest('.art');if(!art)return;readEd();const i=+art.dataset.i,act=b.dataset.act;
+  if(act==='del')e.articles.splice(i,1);
+  if(act==='up'&&i>0)[e.articles[i-1],e.articles[i]]=[e.articles[i],e.articles[i-1]];
+  if(act==='down'&&i<e.articles.length-1)[e.articles[i+1],e.articles[i]]=[e.articles[i],e.articles[i+1]];
+  markDirty();renderEd();
+});
+$('#sel').addEventListener('change',ev=>{if(mode==='edit')readEd();cur=+ev.target.value;mode==='edit'?renderEd():renderDoc()});
+$('#bEdit').addEventListener('click',()=>setMode('edit'));
+$('#bView').addEventListener('click',()=>setMode('view'));
+$('#bNew').addEventListener('click',()=>{
+  if(mode==='edit')readEd();
+  const t=new Date(),iso=t.toISOString().slice(0,10);
+  if(S.editions.some(x=>x.date===iso)){cur=S.editions.findIndex(x=>x.date===iso);msg("L'édition du jour existe déjà : elle est ouverte en modification.");}
+  else{S.editions.push({date:iso,periode:'',source:'Panorama de presse « Veilleur des médias » du '+iso.split('-').reverse().join('/'),essentiel:[],articles:[],recommandations:[],ecartes:[]});sortEd();cur=S.editions.findIndex(x=>x.date===iso);markDirty()}
+  fillSel();mode='view';setMode('edit');
+});
+/* ---------- save (artifact capability) ---------- */
+$('#bSave').addEventListener('click',async()=>{
+  if(mode==='edit')readEd();
+  if(API){
+    $('#bSave').disabled=true;msg('Enregistrement…',0);
+    try{
+      const r=await fetch(API+'/data',{method:'PUT',headers:{'Content-Type':'application/json',...(ETAG?{'If-Match':ETAG}:{})},body:JSON.stringify(S)});
+      if(r.status===409){msg("La revue a été modifiée entre-temps (recherche automatique ou autre utilisateur). Rechargez la page puis cliquez sur « Les reprendre » pour réappliquer vos ajouts.",15000);return}
+      if(!r.ok)throw{code:'HTTP '+r.status};
+      ETAG=r.headers.get('ETag');dirty=false;try{localStorage.removeItem('ocpv-revue-draft')}catch(e){}msg('Revue enregistrée.');
+    }catch(err){msg("Échec de l'enregistrement ("+(err&&err.code||err&&err.message||'erreur')+").",9000)}
+    finally{$('#bSave').disabled=false}
+    return;
+  }
+  if(!artifactCap){msg("Enregistrement en ligne indisponible ici : vos modifications restent dans ce navigateur. Demandez à Claude d'intégrer l'édition à la revue.",9000);return}
+  const doc=new DOMParser().parseFromString(TPL,'text/html');
+  doc.querySelectorAll('script:not([data-keep])').forEach(s=>s.remove());
+  doc.querySelector('#data').textContent=JSON.stringify(S).replace(/</g,'\\u003c');
+  doc.querySelector('#doc').innerHTML='';doc.querySelector('#ed').innerHTML='';
+  $('#bSave').disabled=true;msg('Enregistrement…',0);
+  try{await artifactCap.publish('<!DOCTYPE html>\n'+doc.documentElement.outerHTML);dirty=false;try{localStorage.removeItem('ocpv-revue-draft')}catch(e){}msg('Revue enregistrée.')}
+  catch(err){msg(err&&err.code==='conflict'?"Une autre version vient d'être enregistrée : la page se recharge.":"Échec de l'enregistrement ("+(err&&err.code||'erreur')+").",9000)}
+  finally{$('#bSave').disabled=false}
+});
+/* ---------- PDF ---------- */
+$('#bPdf').addEventListener('click',async()=>{
+  if(mode==='edit')setMode('view');
+  if(API){
+    const d=S.editions[cur].date;msg('Préparation du PDF…',0);
+    if(dirty)msg("Attention : le PDF serveur reflète la dernière version enregistrée. Enregistrez d'abord vos modifications.",9000);
+    try{const r=await fetch(API+'/pdf/'+encodeURIComponent(d));if(!r.ok)throw{code:'HTTP '+r.status};await dlCap.save({filename:`Revue_presse_OCPV_${d}.pdf`,data:await r.blob()});msg('PDF téléchargé.');return}
+    catch(err){msg('PDF serveur indisponible ('+(err.code||err.message)+'), génération dans le navigateur…',0)}
+  }
+  if(!window.html2pdf){msg("Le module PDF n'a pas pu se charger. Demandez le PDF à Claude dans la conversation.",9000);return}
+  const e=S.editions[cur],name=`Revue_presse_OCPV_${e.date}.pdf`;
+  msg('Préparation du PDF…',0);
+  try{
+    const el=$('#doc');el.classList.add('printing');
+    const blob=await html2pdf().set({margin:[0,0,0,0],filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.fh','.kpi','li','.rq','h4']}}).from(el).outputPdf('blob');el.classList.remove('printing');
+    if(!dlCap){msg("Le téléchargement n'est pas disponible dans cette vue : ouvrez la revue sur claude.ai ou demandez le PDF à Claude.",9000);return}
+    await dlCap.save({filename:name,data:blob});msg('PDF enregistré : '+name);
+  }catch(err){msg(err&&err.code==='declined'?'Téléchargement annulé.':'PDF non généré ('+(err&&err.code||err&&err.message||'erreur')+').',9000)}
+});
+/* ---------- AI import ---------- */
+const KW=/ocpv|vivri|march[ée]s? de (gros|proximit)|march[ée] relais|commercialisation|vie ch[èe]re|pouvoir d.achat|riz|manioc|igname|banane|plantain|maraîch|tomate|oignon|attiéké|denr[ée]e|s[ée]curit[ée] alimentaire|souverainet[ée] alimentaire|post-r[ée]colte|r[ée]colte|ladyagri|safaf|grenier|prix|commer[çc]ant|entreprenant|consommat|informel|kalil|konat[ée]|ministre du commerce|productions vivri/gi;
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function pdfPages(file){
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib){await loadScript(base+'pdf.min.js');await loadScript(base+'pdf.worker.min.js')}
+  pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+  for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();out.push(tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join(''))}
+  return out;
+}
+async function runAi(){
+  const st=$('#aiSt');readEd();
+  if(!sampleCap){st.textContent="L'analyse par Claude n'est pas disponible dans cette vue. Déposez plutôt le PDF dans la conversation avec Claude.";return}
+  let pages=[];
+  try{const f=$('#pdfIn').files[0];if(f){st.textContent='Lecture du PDF…';pages=await pdfPages(f)}else pages=($('#pasteIn').value||'').split(/\f|(?=Date ?: ?\d\d\/\d\d\/\d{4})/)}catch(err){st.textContent='Lecture du PDF impossible : collez le texte du panorama.';return}
+  const keep=pages.map((t,i)=>({i,t:t.replace(/\s+/g,' ').trim(),n:(t.match(KW)||[]).length})).filter(p=>p.t&&(p.i<2||p.n>=2));
+  let txt='';for(const p of keep){if(txt.length>90000)break;txt+=`\n\n=== PAGE ${p.i+1} ===\n`+p.t}
+  if(txt.length<200){st.textContent='Aucun texte exploitable.';return}
+  st.textContent='Analyse par Claude en cours…';
+  const today=S.editions[cur].date;
+  const prompt=`Tu es le Conseiller Technique de la Directrice Générale de l'OCPV (Office d'aide à la Commercialisation des Produits Vivriers, Côte d'Ivoire, tutelle : Ministère du Commerce, de l'Industrie et de l'Artisanat ; DG : Aissetou KONÉ). Tu prépares sa revue de presse quotidienne à partir d'un panorama de presse (extraits ci-dessous, une fiche par article avec Date, Page(s), Périodicité, Surface, Nature ; le sommaire en page 1-2 donne titre, média et date de chaque article).
+Retiens uniquement les articles utiles à la DG, classés en rubriques : "ocpv" (l'OCPV, sa DG ou ses activités sont cités), "tutelle" (décisions du Ministre/ministère touchant aux marchés, à la vie chère, aux filières vivrières, aux infrastructures marchandes), "veille" (contexte utile : informel, consommateurs, sécurité alimentaire, prix, hygiène des lieux de vente…). Regroupe les articles qui traitent du même événement : garde le plus complet et cite les autres dans "reprises".
+Rédige en français soutenu, résumés de 3 à 5 phrases dans tes propres mots (pas de copie de paragraphes ; citation exacte de moins de 15 mots au maximum). Signale dans "remarque" les erreurs factuelles ou incohérences entre journaux (noms mal orthographiés, chiffres divergents) et l'enjeu pour l'OCPV.
+Réponds UNIQUEMENT avec un objet JSON :
+{"periode":"…","essentiel":["3 à 4 phrases-clés pour la DG"],"articles":[{"rub":"ocpv|tutelle|veille","media":"","date":"JJ/MM/AAAA","pages":"","periodicite":"","surface":"","nature":"","auteur":"","tonalite":"positive|neutre|negative","pertinence":"Directe|Indirecte|Veille","surtitre":"","titre":"","resume":"","cles":["2-3 chiffres ou faits clés"],"remarque":"","reprises":""}],"recommandations":["4 à 6 actions concrètes pour la DG"],"ecartes":["sujets du panorama jugés hors périmètre, avec médias"]}
+Édition du ${today}.
+PANORAMA :
+${txt}`;
+  try{
+    const r=await sampleCap.json(prompt,{modelTier:'complex'});
+    if(!r||!Array.isArray(r.articles))throw{code:'format'};
+    const e=S.editions[cur];
+    const norm=t=>String(t||'').toLowerCase().replace(/\W+/g,'');const seen=new Set(e.articles.map(a=>norm(a.titre)));
+    const fresh=r.articles.filter(a=>!seen.has(norm(a.titre))).map((a,i)=>({id:'a'+(i+1)+'-'+Date.now().toString(36),rub:RUB[a.rub]?a.rub:'veille',media:'',date:'',pages:'',periodicite:'',surface:'',nature:'',auteur:'',tonalite:'neutre',pertinence:'Veille',surtitre:'',titre:'',resume:'',cles:[],remarque:'',reprises:'',...a,origine:'manuel',cles:Array.isArray(a.cles)?a.cles.map(String):[]}));
+    e.articles.push(...fresh);if(!e.periode)e.periode=r.periode||'';if(!(e.essentiel||[]).length)e.essentiel=r.essentiel||[];if(!(e.recommandations||[]).length)e.recommandations=r.recommandations||[];e.ecartes=[...new Set([...(e.ecartes||[]),...(r.ecartes||[])])];
+    markDirty();renderEd();$('#aiSt').textContent=`${fresh.length} article(s) ajouté(s). Relisez puis cliquez sur « Enregistrer ».`;
+  }catch(err){st.textContent=err&&err.code==='rate_limited'?'Trop de demandes : réessayez dans une minute.':err&&err.code==='not_granted'?'Accès à Claude refusé pour cette page.':"L'analyse a échoué ("+(err&&err.code||'erreur')+")."}
+}
+const CTX=`Tu es le Conseiller Technique de la Directrice Générale de l'OCPV (Office d'aide à la Commercialisation des Produits Vivriers, Côte d'Ivoire ; tutelle : Ministère du Commerce, de l'Industrie et de l'Artisanat ; DG : Aissetou KONÉ, orthographe officielle). Français soutenu, ton administratif, sans opinion politique. Résumés dans tes propres mots, jamais de paragraphe recopié, au plus une citation de moins de 15 mots.`;
+async function runOne(){
+  const st=$('#oneSt');readEd();const txt=$('#mTxt').value.trim();
+  if(txt.length<80){st.textContent="Collez d'abord le texte de l'article.";return}
+  if(!sampleCap){st.textContent="Claude n'est pas disponible dans cette vue : utilisez « Saisir la fiche moi-même ».";return}
+  st.textContent='Rédaction de la fiche…';
+  const hint={media:$('#mMedia').value.trim(),date:$('#mDate').value.trim(),pages:$('#mPages').value.trim(),lien:$('#mLien').value.trim()};
+  try{
+    const a=await sampleCap.json(`${CTX}
+Rédige la fiche de revue de presse de l'article ci-dessous. Indications du Conseiller (prioritaires si renseignées) : ${JSON.stringify(hint)}.
+Réponds UNIQUEMENT avec un objet JSON : {"rub":"ocpv|tutelle|veille","media":"","date":"JJ/MM/AAAA","pages":"","periodicite":"","surface":"","nature":"","auteur":"","tonalite":"positive|neutre|negative","pertinence":"Directe|Indirecte|Veille","surtitre":"","titre":"titre exact","resume":"3 à 5 phrases","cles":["2-3 faits ou chiffres"],"remarque":"commentaire du Conseiller Technique : enjeu pour l'OCPV, erreurs éventuelles","reprises":""}
+"ocpv" = l'OCPV ou sa DG sont cités ; "tutelle" = Ministre/ministère/Gouvernement sur marchés, vie chère, filières vivrières ; "veille" = contexte utile.
+ARTICLE :
+${txt.slice(0,30000)}`,{modelTier:'default'});
+    if(!a||!a.titre)throw{code:'format'};
+    const e=S.editions[cur];
+    e.articles.push({id:'m'+Date.now(),rub:'veille',media:'',date:'',pages:'',periodicite:'',surface:'',nature:'',auteur:'',tonalite:'neutre',pertinence:'Veille',surtitre:'',titre:'',resume:'',cles:[],remarque:'',reprises:'',...a,...Object.fromEntries(Object.entries(hint).filter(([k,v])=>v)),rub:RUB[a.rub]?a.rub:'veille',cles:Array.isArray(a.cles)?a.cles.map(String):[],origine:'manuel'});
+    markDirty();renderEd();$('#oneSt').textContent='Fiche ajoutée en fin de liste : relisez-la, puis « Enregistrer ».';
+    [...document.querySelectorAll('#ed .art')].pop()?.scrollIntoView({block:'center'});
+  }catch(err){st.textContent=err&&err.code==='rate_limited'?'Trop de demandes : réessayez dans une minute.':"La rédaction a échoué ("+(err&&err.code||'erreur')+"). Utilisez « Saisir la fiche moi-même »."}
+}
+async function runSyn(){
+  const st=$('#synSt');readEd();const e=S.editions[cur];
+  if(!sampleCap){st.textContent="Claude n'est pas disponible dans cette vue.";return}
+  if(!e.articles.length){st.textContent="Aucun article dans l'édition.";return}
+  st.textContent='Actualisation…';
+  try{
+    const r=await sampleCap.json(`${CTX}
+Voici les fiches de la revue de presse du ${e.date}. Rédige pour la DG "essentiel" (3 à 4 phrases-clés, du plus important au moins important) et "recommandations" (3 à 6 actions concrètes). Tiens compte de toutes les fiches, y compris celles ajoutées par le Conseiller.
+Réponds UNIQUEMENT avec {"essentiel":[],"recommandations":[]}.
+FICHES :
+${JSON.stringify(e.articles.map(({rub,media,date,titre,resume,cles,remarque})=>({rub,media,date,titre,resume,cles,remarque})))}`,{modelTier:'default'});
+    if(!r||!Array.isArray(r.essentiel))throw{code:'format'};
+    e.essentiel=r.essentiel.map(String);if(Array.isArray(r.recommandations))e.recommandations=r.recommandations.map(String);
+    markDirty();renderEd();$('#synSt').textContent="Essentiel et recommandations mis à jour : relisez-les plus bas.";
+  }catch(err){st.textContent="L'actualisation a échoué ("+(err&&err.code||'erreur')+")."}
+}
+const saveNow=()=>{dirty=true;$('#bSave').hidden=false;try{localStorage.setItem('ocpv-revue-draft',JSON.stringify(S))}catch(e){}$('#bSave').click()};
+$('#bVal').addEventListener('click',()=>{if(mode==='edit')setMode('view');const vb=$('#valBox');vb.classList.add('on');if(!$('#vVisa').value)$('#vVisa').value=S.meta.validateur||ME.name||'';$('#vVisa').focus()});
+$('#vCancel').addEventListener('click',()=>$('#valBox').classList.remove('on'));
+$('#valBox').addEventListener('submit',ev=>{ev.preventDefault();const e=S.editions[cur],visa=$('#vVisa').value.trim();if(!visa){$('#vVisa').focus();return}
+  e.statut='validee';e.validation={visa,obs:$('#vObs').value.trim(),par:ME.id||'',le:new Date().toISOString()};journal(e,'validation');
+  $('#valBox').classList.remove('on');renderDoc();saveNow();msg('Édition validée. Téléchargez le PDF pour la DG'+(API&&MAIL?' ou envoyez-le par e-mail.':', puis cliquez sur « Marquer comme transmise » après envoi.'),12000)});
+$('#bTrans').addEventListener('click',async()=>{const e=S.editions[cur];
+  if(API&&MAIL){if(dirty){msg("Enregistrez d'abord les modifications en cours.");return}msg('Envoi du PDF à la DG…',0);try{const r=await fetch(API+'/send/'+encodeURIComponent(e.date),{method:'POST'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);msg('PDF envoyé à '+j.to+'. Rechargement…');setTimeout(()=>location.reload(),2000)}catch(err){msg("Échec de l'envoi : "+err.message,12000)}return}
+  e.statut='transmise';e.transmission={par:ME.id||'',le:new Date().toISOString()};journal(e,'transmission');renderDoc();saveNow()});
+$('#bReopen').addEventListener('click',()=>{const e=S.editions[cur];unvalidate(e,'réouverture');renderDoc();saveNow()});
+window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}});
+function initUi(){fillSel();renderDoc();
+if(DRAFT&&DRAFT.editions){const m=$('#msg');m.innerHTML='';m.append('Des modifications non enregistrées ont été trouvées dans ce navigateur. ');const b=document.createElement('button');b.textContent='Les reprendre';b.style.cssText='min-height:36px;margin-left:6px';b.onclick=()=>{const keep=new Map(S.editions.map(x=>[x.date,x]));for(const d of DRAFT.editions){const k=keep.get(d.date);if(!k)S.editions.push(d);else{const t=new Set(k.articles.map(a=>a.titre));for(const a of d.articles)if(a.origine==='manuel'&&!t.has(a.titre))k.articles.push(a)}}S.meta=DRAFT.meta||S.meta;fillSel();renderDoc();markDirty();msg('Modifications reprises : cliquez sur « Enregistrer ».')};m.append(b);m.classList.add('on')}
+}
+if(API){
+  /* ---- mode serveur : mêmes fonctions, fournies par /api ---- */
+  dlCap={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+  const ask=async(prompt,opts={})=>{const r=await fetch(API+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier:opts.modelTier||'default'})});const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.code||('HTTP '+r.status),message:j.error};return j};
+  sampleCap=async(p,o)=>({text:(await ask(p,o)).text});sampleCap.json=async(p,o)=>(await ask(p,o)).value;
+  fetch(API+'/me').then(r=>r.json()).then(j=>{ME={id:j.user||'',name:j.name||''};MAIL=!!j.mail;updateStatus()}).catch(()=>{});
+  const bRun=$('#bRun');bRun.hidden=false;
+  const poll=async()=>{const j=await(await fetch(API+'/run')).json();if(j.running){bRun.disabled=true;bRun.textContent='Recherche en cours…';setTimeout(poll,8000)}else{bRun.disabled=false;bRun.textContent='Lancer la recherche du jour';if(poll.wait){poll.wait=false;msg(j.last&&j.last.ok?`Recherche terminée : ${j.last.added} article(s) ajouté(s). Rechargement…`:'Recherche en échec : '+(j.last&&j.last.error||'voir les journaux du serveur'),12000);if(j.last&&j.last.ok&&!dirty)setTimeout(()=>location.reload(),2500)}}};
+  bRun.addEventListener('click',async()=>{if(dirty){msg("Enregistrez d'abord vos modifications.");return}const r=await fetch(API+'/run',{method:'POST'});if(r.ok){poll.wait=true;msg('Recherche lancée : comptez quelques minutes.',8000);poll()}else msg('Impossible de lancer la recherche (HTTP '+r.status+').')});
+  fetch(API+'/data').then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);ETAG=r.headers.get('ETag');S=await r.json();
+    try{const d=localStorage.getItem('ocpv-revue-draft');DRAFT=d&&d!==JSON.stringify(S)?JSON.parse(d):null}catch(e){}
+    cur=0;initUi();poll()}).catch(err=>{initUi();msg('Serveur injoignable ('+err.message+') : affichage de la copie locale.',0)});
+}else{
+initUi();
+window.claude?.use?.('artifact').then(c=>{artifactCap=c});
+window.claude?.use?.('downloads').then(c=>{dlCap=c});
+window.claude?.use?.('sample').then(c=>{sampleCap=c});
+window.claude?.use?.('user').then(async u=>{if(!u)return;try{const id=await u.id();const ps=await u.profiles([id]);ME={id,name:(ps&&ps[id]&&ps[id].name)||''}}catch(e){}});
+}
+}
+</script>
+</body>
+</html>

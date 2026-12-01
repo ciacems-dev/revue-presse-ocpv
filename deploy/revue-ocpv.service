@@ -1,0 +1,16 @@
+# Option sans Docker : /etc/systemd/system/revue-ocpv.service
+[Unit]
+Description=Revue de presse OCPV
+After=network-online.target
+
+[Service]
+Type=simple
+User=revue
+WorkingDirectory=/opt/revue-presse-ocpv
+EnvironmentFile=/opt/revue-presse-ocpv/.env
+Environment=CHROME_PATH=/usr/bin/chromium
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

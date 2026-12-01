@@ -1,0 +1,22 @@
+{
+  "name": "revue-presse-ocpv",
+  "version": "1.2.0",
+  "description": "Revue de presse quotidienne de l'OCPV — outil d'édition, recherche automatique par Claude et export PDF",
+  "type": "module",
+  "main": "src/server.js",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "routine": "node src/routine-cli.js",
+    "import-artifact": "node scripts/import-artifact.js",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "express": "4.22.3",
+    "node-cron": "4.6.0",
+    "nodemailer": "10.6.2",
+    "puppeteer-core": "25.19.0"
+  }
+}

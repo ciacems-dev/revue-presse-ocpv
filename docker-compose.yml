@@ -1,0 +1,12 @@
+services:
+  revue-ocpv:
+    build: .
+    image: revue-presse-ocpv:latest
+    container_name: revue-ocpv
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"   # exposé uniquement en local : Nginx fait le HTTPS devant
+    volumes:
+      - ./data:/app/data         # données, sauvegardes et PDF : conservés lors des mises à jour
+    shm_size: "512mb"            # nécessaire à Chromium
