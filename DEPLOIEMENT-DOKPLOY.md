@@ -13,12 +13,15 @@
 Page de connexion : https://presseocpv.egrenier.ci/connexion (`src/connexion.js`). Comptes : `AUTH_USERS`.
 
 ## Intégrer une nouvelle version livrée par l'auteur (zip)
-**Ne pas lancer `scripts/update.sh`** ni déposer leur zip tel quel : il ne contient pas les adaptations
-CIACEMS (voir CHANGELOG, section « Adaptations CIACEMS ») et les supprimerait.
-1. Comparer leur zip avec la version précédente de l'auteur (fichiers modifiés).
-2. Reprendre leurs fichiers, puis remettre `src/connexion.js` et l'appel `installer(app, express)` dans `src/server.js`
-   (si leur `server.js` a changé, y réappliquer ces deux modifications).
-3. Tester en local (connexion, PDF), committer dans ce dépôt, zipper le dépôt et le déposer dans Dokploy.
+Depuis la 1.2.3, la page de connexion (`src/connexion.js`) fait partie de la version de référence de l'auteur.
+`scripts/update.sh` ne sert pas ici (pas de serveur avec dépôt local : Dokploy reconstruit l'image depuis un zip).
+1. Comparer leur zip avec ce dépôt (`diff -rq`) et lire chaque différence.
+2. Reprendre leurs fichiers en **conservant** ceux propres au serveur, absents de leur zip :
+   `DEPLOIEMENT-DOKPLOY.md`, `deploy/sauvegarde-gdrive.*`.
+3. Vérifier que `src/server.js` appelle toujours `installer(app, express)` et insère le bouton avant le **dernier** `</body>`.
+4. `node scripts/check.js`, test local (connexion, affichage de la revue sans erreur JS, PDF), commit,
+   `git archive --format=zip -o revue.zip HEAD`, puis dépôt dans Dokploy (application `revue-ocpv` → Deploy → Drop).
+   Les données (volume `revue-ocpv-data`) ne sont pas touchées.
 
 ## Réglages à faire dans Dokploy (onglet Environment)
 - `ANTHROPIC_API_KEY` : clé de l'API Claude de l'OCPV (console.anthropic.com), avec recherche web autorisée et limite de dépense.
