@@ -32,3 +32,17 @@ Après modification : bouton **Deploy** (ou **Reload**).
 Les données (`/app/data`) et l'Environment ne sont pas touchés.
 
 Ce dépôt sert d'archive des versions déployées.
+
+## Sauvegarde quotidienne vers Google Drive
+- Service Dokploy **sauvegarde-gdrive** (projet « Revue de presse OCPV », `composeId` `EI6-ratQRxoPy_KsUgAF0`),
+  compose brut : `deploy/sauvegarde-gdrive.compose.yml` (script lisible : `deploy/sauvegarde-gdrive.sh`).
+- Image `rclone/rclone:1.68.2` ; volume `revue-ocpv-data` monté **en lecture seule** sur `/data`.
+- Chaque jour à 02:15 UTC (= heure d'Abidjan) et à chaque démarrage : archive `revue-ocpv-AAAA-MM-JJ-HHMM.tgz`
+  envoyée dans Google Drive › « Sauvegardes Revue de presse OCPV » ; archives de plus de 90 jours supprimées.
+- Accès Google limité à `drive.file` : rclone ne voit que les fichiers qu'il a lui-même créés.
+- Environment : `RCLONE_CONFIG_GDRIVE_TOKEN` (jeton obtenu avec
+  `rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ=="` sur un poste avec navigateur),
+  `GDRIVE_DOSSIER`, `CONSERVATION_JOURS`, `HEURE_UTC`.
+- Contrôle : Dokploy › sauvegarde-gdrive › Logs (ligne « OK : envoyée dans Google Drive »).
+- Restauration : télécharger l'archive, la décompresser, puis remettre `revue.json` dans le volume
+  (Dokploy › Docker › Volumes › revue-ocpv-data, ou conteneur de l'application) et redémarrer l'application.
