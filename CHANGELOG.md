@@ -2,10 +2,15 @@
 
 Format : `MAJEURE.MINEURE.CORRECTIF`. Une version mineure n'impose aucune migration des données.
 
-## 1.2.1 — 01/12/2026 (adaptation CIACEMS pour presseocpv.egrenier.ci)
-- Page de connexion dédiée (`/connexion`) aux couleurs de la revue, avec le logo OCPV, à la place de la fenêtre d'authentification du navigateur. Session par cookie signé (12 h, ou 30 jours avec « Rester connecté »), limite de 8 échecs par adresse IP sur 15 minutes, bouton « Se déconnecter » dans la barre d'outils. Les comptes restent ceux de `AUTH_USERS` ; l'en-tête HTTP Basic reste accepté pour les scripts.
-- Logo OCPV dans l'en-tête de chaque page de la revue (écran et PDF), intégré à `index.html`.
-- Nouveau fichier `src/connexion.js` ; `src/server.js` l'utilise. Variable facultative `SESSION_SECRET`.
+## Adaptations CIACEMS (presseocpv.egrenier.ci) — à conserver lors des mises à jour
+- `src/connexion.js` (nouveau) : page de connexion `/connexion` avec le logo (`public/logo.jpg`), session par cookie signé (12 h, ou 30 jours avec « Rester connecté »), 8 échecs maximum par IP sur 15 min, bouton « Se déconnecter » ajouté dans la barre par le serveur. Les comptes restent ceux de `AUTH_USERS` ; l'en-tête HTTP Basic reste accepté pour les scripts. Variable facultative `SESSION_SECRET`.
+- `src/server.js` : l'authentification HTTP Basic d'origine est remplacée par `installer(app, express)` de `connexion.js` ; l'injection du bouton de déconnexion se fait au moment de servir `index.html` (le fichier lui-même n'est pas modifié).
+- Déploiement par Dokploy (dépôt du zip), sans `scripts/update.sh` : son `rsync --delete` supprimerait ces adaptations.
+
+## 1.2.1 — 02/12/2026
+- Logo de l'OCPV en tête de la page de garde et de chaque section (fichier `public/logo.jpg`, servi à côté d'index.html).
+- Enregistrement depuis l'outil : le fichier publié ne contient plus que les éléments de l'outil (suppression de l'habillage technique ajouté en double par la plateforme Claude).
+- PDF serveur : page temporaire générée dans `public/` pour que le logo soit inclus.
 
 ## 1.2.0 — 01/12/2026
 - Circuit de validation : Brouillon → Validée (visa du chargé de communication) → Transmise à la DG.

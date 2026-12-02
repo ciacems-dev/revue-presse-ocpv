@@ -1,7 +1,6 @@
 // Génération du PDF d'une édition avec Chromium (même rendu que l'impression du navigateur).
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import puppeteer from 'puppeteer-core';
 import { cfg } from './config.js';
 import { read } from './store.js';
@@ -14,7 +13,8 @@ export async function editionPdf(date) {
   const tpl = await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
   const json = JSON.stringify({ meta: data.meta, editions: [ed] }).replace(/</g, '\\u003c');
   const html = tpl.replace(/(<script[^>]*id="data"[^>]*>)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b);
-  const tmp = path.join(os.tmpdir(), `revue-${date}-${Date.now()}.html`);
+  // fichier temporaire placé à côté d'index.html pour que logo.jpg (chemin relatif) soit trouvé
+  const tmp = path.join(cfg.publicDir, `.tmp-revue-${date}-${Date.now()}.html`);
   await fs.writeFile(tmp, html);
   const browser = await puppeteer.launch({
     executablePath: cfg.chromePath,

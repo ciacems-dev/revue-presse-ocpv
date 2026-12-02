@@ -1,6 +1,6 @@
 # Revue de presse OCPV — guide de déploiement et de mise à jour
 
-**Version 1.2.0 – 1er décembre 2026**
+**Version 1.2.1 – 2 décembre 2026**
 À l'attention du développeur chargé de l'installation sur le serveur de l'OCPV.
 
 ---
@@ -26,6 +26,7 @@ Règle de fonctionnement : **les fiches ajoutées par le Conseiller ne sont jama
 ```
 revue-presse-ocpv/
 ├── public/index.html          interface (le même fichier fonctionne sur Claude et sur le serveur)
+├── public/logo.jpg            logo de l'OCPV (affiché sur la revue et dans le PDF)
 ├── src/
 │   ├── server.js              serveur web + API + planification
 │   ├── routine.js             recherche quotidienne et fusion des fiches
@@ -66,10 +67,10 @@ revue-presse-ocpv/
 
 ### Étape 1 — Copier le paquet sur le serveur
 ```bash
-scp revue-presse-ocpv-1.2.0.zip admin@serveur:/opt/
+scp revue-presse-ocpv-1.2.1.zip admin@serveur:/opt/
 ssh admin@serveur
 sudo apt install -y unzip rsync      # utilisés aussi par le script de mise à jour
-cd /opt && sudo unzip revue-presse-ocpv-1.2.0.zip && cd revue-presse-ocpv
+cd /opt && sudo unzip revue-presse-ocpv-1.2.1.zip && cd revue-presse-ocpv
 ```
 
 ### Étape 2 — Configurer
@@ -142,7 +143,7 @@ La recherche est désormais faite par le serveur. Demander à Claude de **désac
 sudo apt install -y chromium fonts-dejavu fonts-liberation fonts-noto-core unzip rsync
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
 sudo useradd -r -m -d /opt/revue-presse-ocpv revue
-sudo unzip revue-presse-ocpv-1.2.0.zip -d /opt && sudo chown -R revue: /opt/revue-presse-ocpv
+sudo unzip revue-presse-ocpv-1.2.1.zip -d /opt && sudo chown -R revue: /opt/revue-presse-ocpv
 cd /opt/revue-presse-ocpv && sudo -u revue npm ci --omit=dev
 sudo -u revue cp .env.example .env && sudo -u revue nano .env     # cf. étape 2
 sudo cp deploy/revue-ocpv.service /etc/systemd/system/
@@ -181,7 +182,7 @@ Si l'enregistrement est refusé parce que la revue a été modifiée entre-temps
 ### Procédure
 ```bash
 cd /opt/revue-presse-ocpv
-./scripts/update.sh /chemin/revue-presse-ocpv-1.2.0.zip    # mise à jour complète
+./scripts/update.sh /chemin/revue-presse-ocpv-1.2.1.zip    # mise à jour complète
 # ou
 ./scripts/update.sh /chemin/index.html                      # interface seule
 ```

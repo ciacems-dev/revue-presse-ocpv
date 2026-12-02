@@ -84,7 +84,7 @@ button:hover{background:#0a4a2f}button:focus-visible{outline:3px solid var(--o);
 </section>
 <main class="form">
   <form method="post" action="/connexion" autocomplete="on">
-    <img class="logo" src="/logo-ocpv.png" alt="OCPV">
+    <img class="logo" src="/logo.jpg" alt="OCPV">
     <h2>Connexion</h2>
     <p class="sous">Accès réservé aux personnes habilitées.</p>
     ${erreur ? `<p class="err" role="alert">${esc(erreur)}</p>` : ''}
@@ -105,7 +105,8 @@ const suiteSure = (s) => (typeof s === 'string' && /^\/(?!\/)[^\s]*$/.test(s) &&
 
 /** Routes publiques (page de connexion, logo, déconnexion) et contrôle d'accès. */
 export function installer(app, express) {
-  app.get('/logo-ocpv.png', (_q, res) => res.sendFile('logo-ocpv.png', { root: cfg.publicDir, maxAge: '7d' }));
+  // Logo fourni avec l'interface (public/logo.jpg), accessible avant la connexion.
+  app.get('/logo.jpg', (_q, res) => res.sendFile('logo.jpg', { root: cfg.publicDir, maxAge: '7d' }));
 
   app.get('/connexion', (req, res) => {
     if (lireCookie(req)) return res.redirect(suiteSure(req.query.suite));

@@ -10,10 +10,15 @@
 | Configuration | onglet **Environment** de l'application (équivalent du `.env`) |
 
 ## Connexion
-Page de connexion : https://presseocpv.egrenier.ci/connexion (version 1.2.1, `src/connexion.js`).
-Les comptes sont ceux de `AUTH_USERS`. **Attention** : une future version fournie par l'équipe OCPV
-(zip) écrasera `src/server.js`, `src/connexion.js` et `public/index.html` ; demander que ces
-adaptations 1.2.1 soient reprises dans leur version de référence, ou les réappliquer.
+Page de connexion : https://presseocpv.egrenier.ci/connexion (`src/connexion.js`). Comptes : `AUTH_USERS`.
+
+## Intégrer une nouvelle version livrée par l'auteur (zip)
+**Ne pas lancer `scripts/update.sh`** ni déposer leur zip tel quel : il ne contient pas les adaptations
+CIACEMS (voir CHANGELOG, section « Adaptations CIACEMS ») et les supprimerait.
+1. Comparer leur zip avec la version précédente de l'auteur (fichiers modifiés).
+2. Reprendre leurs fichiers, puis remettre `src/connexion.js` et l'appel `installer(app, express)` dans `src/server.js`
+   (si leur `server.js` a changé, y réappliquer ces deux modifications).
+3. Tester en local (connexion, PDF), committer dans ce dépôt, zipper le dépôt et le déposer dans Dokploy.
 
 ## Réglages à faire dans Dokploy (onglet Environment)
 - `ANTHROPIC_API_KEY` : clé de l'API Claude de l'OCPV (console.anthropic.com), avec recherche web autorisée et limite de dépense.
