@@ -28,9 +28,11 @@ app.use(express.json({ limit: '15mb' }));
 // --- Interface : index.html servi avec l'adresse de l'API injectée ---
 app.get(['/', '/index.html'], async (req, res) => {
   const html = await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
-  res.type('html').set('Cache-Control', 'no-store').send(html
-    .replace('<meta name="revue-api" content="">', '<meta name="revue-api" content="api">')
-    .replace('</body>', (cfg.users.length ? boutonDeconnexion(req.user) : '') + '</body>'));
+  let out = html.replace('<meta name="revue-api" content="">', '<meta name="revue-api" content="api">');
+  // Bouton « Se déconnecter » : inséré avant le DERNIER </body> (ce texte peut aussi figurer dans le code de l'interface).
+  const fin = out.lastIndexOf('</body>');
+  if (cfg.users.length && fin !== -1) out = out.slice(0, fin) + boutonDeconnexion(req.user) + out.slice(fin);
+  res.type('html').set('Cache-Control', 'no-store').send(out);
 });
 app.use(express.static(cfg.publicDir, { index: false }));
 
