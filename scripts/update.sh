@@ -22,7 +22,8 @@ case "$SRC" in
   *.zip)
     TMP=$(mktemp -d); unzip -q "$SRC" -d "$TMP"
     NEW=$(find "$TMP" -maxdepth 2 -name package.json -printf '%h\n' | head -1)
-    rsync -a --delete --exclude data --exclude .env --exclude node_modules "$NEW"/ ./
+    # sans --delete : un fichier ajouté sur le serveur n'est jamais supprimé par une mise à jour
+    rsync -a --exclude data --exclude .env --exclude node_modules "$NEW"/ ./
     rm -rf "$TMP" ;;
   *.html)
     check "$SRC"

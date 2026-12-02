@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Revue de presse OCPV</title>
-<meta name="revue-version" content="1.2.1">
+<meta name="revue-version" content="1.2.3">
 <meta name="revue-api" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -146,7 +146,7 @@ button,select,input,textarea{font:inherit}
 const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VERSION='1.2.1';
+const APP_VERSION='1.2.3';
 const API=(document.querySelector('meta[name=revue-api]')||{}).content||'';
 let ETAG=null;
 let S=JSON.parse($('#data').textContent);
@@ -287,7 +287,7 @@ $('#bSave').addEventListener('click',async()=>{
   /* document propre : seuls les éléments de l'outil, sans l'habillage ajouté par la plateforme */
   const keepHead=[...doc.querySelectorAll('meta[name=revue-version],meta[name=revue-api],link[href*="fonts.g"],style[data-keep]')].map(x=>x.outerHTML).join('\n');
   const keepBody=['#bar','#msg','#valBox','.wrap'].map(q=>doc.querySelector(q)).filter(Boolean).map(x=>x.outerHTML).concat([...doc.querySelectorAll('script[data-keep]')].map(x=>x.outerHTML)).join('\n');
-  const OUT='<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Revue de presse OCPV</title>\n'+keepHead+'\n</head>\n<body>\n'+keepBody+'\n</body>\n</html>\n';
+  const OUT='<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Revue de presse OCPV</title>\n'+keepHead+'\n</'+'head>\n<body>\n'+keepBody+'\n</'+'body>\n</'+'html>\n';
   $('#bSave').disabled=true;msg('Enregistrement…',0);
   try{await artifactCap.publish(OUT);dirty=false;try{localStorage.removeItem('ocpv-revue-draft')}catch(e){}msg('Revue enregistrée.')}
   catch(err){msg(err&&err.code==='conflict'?"Une autre version vient d'être enregistrée : la page se recharge.":"Échec de l'enregistrement ("+(err&&err.code||'erreur')+").",9000)}
@@ -417,7 +417,7 @@ if(API){
 }else{
 initUi();
 window.claude?.use?.('artifact').then(c=>{artifactCap=c});
-window.claude?.use?.('downloads').then(c=>{dlCap=c});
+window.claude?.use?.('downloads').then(c=>{dlCap=c;if(c&&!$('#bExp')){const be=document.createElement('button');be.id='bExp';be.textContent='Exporter pour le serveur';be.title='Fichier des éditions à importer sur presseocpv.egrenier.ci';$('#bPdf').before(be);be.addEventListener('click',async()=>{if(mode==='edit')setMode('view');const j=JSON.stringify(S).replace(/</g,'\\u003c');const f='revue-ocpv-export-'+new Date().toISOString().slice(0,10)+'.html';try{await dlCap.save({filename:f,data:'<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Export revue de presse OCPV</title>\n<script type="application/json" id="data">'+j+'</'+'script>\n'});msg('Fichier '+f+' exporté ('+S.editions.length+' édition(s)) : transmettez-le au développeur pour import sur le serveur.',12000)}catch(err){msg(err&&err.code==='declined'?'Export annulé.':'Export impossible ('+(err&&err.code||'erreur')+').',9000)}})}});
 window.claude?.use?.('sample').then(c=>{sampleCap=c});
 window.claude?.use?.('user').then(async u=>{if(!u)return;try{const id=await u.id();const ps=await u.profiles([id]);ME={id,name:(ps&&ps[id]&&ps[id].name)||''}}catch(e){}});
 }

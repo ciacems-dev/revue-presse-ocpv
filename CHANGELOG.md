@@ -2,10 +2,19 @@
 
 Format : `MAJEURE.MINEURE.CORRECTIF`. Une version mineure n'impose aucune migration des données.
 
-## Adaptations CIACEMS (presseocpv.egrenier.ci) — à conserver lors des mises à jour
-- `src/connexion.js` (nouveau) : page de connexion `/connexion` avec le logo (`public/logo.jpg`), session par cookie signé (12 h, ou 30 jours avec « Rester connecté »), 8 échecs maximum par IP sur 15 min, bouton « Se déconnecter » ajouté dans la barre par le serveur. Les comptes restent ceux de `AUTH_USERS` ; l'en-tête HTTP Basic reste accepté pour les scripts. Variable facultative `SESSION_SECRET`.
-- `src/server.js` : l'authentification HTTP Basic d'origine est remplacée par `installer(app, express)` de `connexion.js` ; l'injection du bouton de déconnexion se fait au moment de servir `index.html` (le fichier lui-même n'est pas modifié).
-- Déploiement par Dokploy (dépôt du zip), sans `scripts/update.sh` : son `rsync --delete` supprimerait ces adaptations.
+## Déploiement presseocpv.egrenier.ci (CIACEMS)
+- Déployé par Dokploy (dépôt du zip) ; fichiers propres au serveur, à conserver : `DEPLOIEMENT-DOKPLOY.md`, `deploy/sauvegarde-gdrive.*` (sauvegarde quotidienne vers Google Drive).
+
+## 1.2.3 — 02/12/2026
+- Intégration des adaptations du développeur OCPV : page de connexion dédiée et sessions par cookie (`src/connexion.js`), « Rester connecté 30 jours », limite de 8 tentatives par 15 minutes, bouton « Se déconnecter », HTTP Basic conservé pour les scripts.
+- Correctif : le bouton « Se déconnecter » est inséré avant le dernier `</body>` (l'insertion avant le premier cassait le code de l'interface 1.2.1).
+- Interface : plus de balise fermante écrite en clair dans le code ; `check.js` refuse désormais ce cas.
+- `update.sh` : ne supprime plus les fichiers ajoutés sur le serveur.
+- `.env.example` : variable `SESSION_SECRET`.
+
+## 1.2.2 — 02/12/2026
+- Outil Claude : bouton « Exporter pour le serveur » (fichier des éditions à importer).
+- `scripts/import-artifact.js` : option `--remplacer` pour la bascule (l'édition exportée remplace celle du serveur, statut et visa compris).
 
 ## 1.2.1 — 02/12/2026
 - Logo de l'OCPV en tête de la page de garde et de chaque section (fichier `public/logo.jpg`, servi à côté d'index.html).

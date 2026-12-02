@@ -29,9 +29,9 @@ app.use(express.json({ limit: '15mb' }));
 app.get(['/', '/index.html'], async (req, res) => {
   const html = await fs.readFile(path.join(cfg.publicDir, 'index.html'), 'utf8');
   let out = html.replace('<meta name="revue-api" content="">', '<meta name="revue-api" content="api">');
-  // Bouton « Se déconnecter » : inséré avant le DERNIER </body> (ce texte peut aussi figurer dans le code de l'interface).
+  // Bouton « Se déconnecter » inséré avant le DERNIER </body> : le code de l'interface contient lui-même ce texte.
   const fin = out.lastIndexOf('</body>');
-  if (cfg.users.length && fin !== -1) out = out.slice(0, fin) + boutonDeconnexion(req.user) + out.slice(fin);
+  if (cfg.users.length && fin > 0) out = out.slice(0, fin) + boutonDeconnexion(req.user) + out.slice(fin);
   res.type('html').set('Cache-Control', 'no-store').send(out);
 });
 app.use(express.static(cfg.publicDir, { index: false }));

@@ -1,6 +1,6 @@
 # Revue de presse OCPV — guide de déploiement et de mise à jour
 
-**Version 1.2.1 – 2 décembre 2026**
+**Version 1.2.3 – 2 décembre 2026**
 À l'attention du développeur chargé de l'installation sur le serveur de l'OCPV.
 
 ---
@@ -34,6 +34,7 @@ revue-presse-ocpv/
 │   ├── store.js               stockage data/revue.json (écriture atomique, sauvegardes)
 │   ├── pdf.js                 génération PDF avec Chromium
 │   ├── mail.js                envoi du PDF par e-mail (facultatif)
+│   ├── connexion.js           page de connexion, sessions par cookie, déconnexion
 │   ├── config.js              lecture de la configuration (.env)
 │   └── routine-cli.js         lancement manuel de la recherche
 ├── scripts/
@@ -67,10 +68,10 @@ revue-presse-ocpv/
 
 ### Étape 1 — Copier le paquet sur le serveur
 ```bash
-scp revue-presse-ocpv-1.2.1.zip admin@serveur:/opt/
+scp revue-presse-ocpv-1.2.3.zip admin@serveur:/opt/
 ssh admin@serveur
 sudo apt install -y unzip rsync      # utilisés aussi par le script de mise à jour
-cd /opt && sudo unzip revue-presse-ocpv-1.2.1.zip && cd revue-presse-ocpv
+cd /opt && sudo unzip revue-presse-ocpv-1.2.3.zip && cd revue-presse-ocpv
 ```
 
 ### Étape 2 — Configurer
@@ -82,6 +83,7 @@ Renseigner au minimum :
 - `AUTH_USERS` : un compte par personne, au format `identifiant:motdepasse:Nom affiché`, séparés par `;`. Au minimum le Conseiller et le chargé de communication, par exemple :
   `conseiller:MotDePasseLong1:Le Conseiller Technique;jphoro:MotDePasseLong2:Jean-Pierre HORO, Chargé de communication`.
   Le nom affiché est proposé comme visa lors de la validation, et l'identifiant est tracé dans l'historique de l'édition.
+- `SESSION_SECRET` : une chaîne aléatoire longue (par exemple `openssl rand -hex 32`) qui signe les sessions de la page de connexion.
 - `ANTHROPIC_API_KEY` : la clé API Claude.
 - `PUBLIC_URL` : l'adresse finale, par exemple `https://revue.ocpv.ci`.
 - *Facultatif (recommandé) :* `SMTP_*` pour les e-mails :
@@ -109,15 +111,13 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 Le conteneur n'écoute que sur `127.0.0.1:8080` : seul Nginx est exposé sur Internet.
 
-### Étape 5 — Récupérer les éditions déjà faites sur Claude (si besoin)
-Si des éditions ont été produites dans l'artefact Claude avant la mise en service, procéder ainsi :
-1. Ouvrir l'artefact sur claude.ai.
-2. Demander à Claude : « donne-moi le fichier HTML de l'artefact Revue de presse OCPV ».
-3. Copier ce fichier sur le serveur, puis l'importer :
+### Étape 5 — Récupérer les éditions déjà faites sur Claude (bascule)
+1. Dans l'outil sur Claude, cliquer sur **« Exporter pour le serveur »**. Un fichier `revue-ocpv-export-AAAA-MM-JJ.html` est téléchargé.
+2. Copier ce fichier dans `data/` sur le serveur, puis l'importer en mode remplacement : les éditions du serveur aux mêmes dates sont remplacées par celles de Claude, statut et visa de validation compris.
 ```bash
-docker compose exec revue-ocpv node scripts/import-artifact.js /app/data/artefact.html
+docker compose exec revue-ocpv node scripts/import-artifact.js /app/data/revue-ocpv-export-AAAA-MM-JJ.html --remplacer
 ```
-(Placer d'abord le fichier dans `data/`.) L'import ajoute ce qui manque sans rien effacer.
+Sans `--remplacer`, l'import se contente d'ajouter ce qui manque, sans rien écraser.
 
 ### Étape 6 — Tester la recherche automatique une première fois
 - **Dans l'interface :** bouton **« Lancer la recherche du jour »**. Compter 2 à 6 minutes ; la page se recharge à la fin.
@@ -143,7 +143,7 @@ La recherche est désormais faite par le serveur. Demander à Claude de **désac
 sudo apt install -y chromium fonts-dejavu fonts-liberation fonts-noto-core unzip rsync
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
 sudo useradd -r -m -d /opt/revue-presse-ocpv revue
-sudo unzip revue-presse-ocpv-1.2.1.zip -d /opt && sudo chown -R revue: /opt/revue-presse-ocpv
+sudo unzip revue-presse-ocpv-1.2.3.zip -d /opt && sudo chown -R revue: /opt/revue-presse-ocpv
 cd /opt/revue-presse-ocpv && sudo -u revue npm ci --omit=dev
 sudo -u revue cp .env.example .env && sudo -u revue nano .env     # cf. étape 2
 sudo cp deploy/revue-ocpv.service /etc/systemd/system/
@@ -182,7 +182,7 @@ Si l'enregistrement est refusé parce que la revue a été modifiée entre-temps
 ### Procédure
 ```bash
 cd /opt/revue-presse-ocpv
-./scripts/update.sh /chemin/revue-presse-ocpv-1.2.1.zip    # mise à jour complète
+./scripts/update.sh /chemin/revue-presse-ocpv-1.2.3.zip    # mise à jour complète
 # ou
 ./scripts/update.sh /chemin/index.html                      # interface seule
 ```
@@ -198,6 +198,7 @@ cd /opt && tar xzf revue-backups/avant-maj-<date>.tgz -C revue-presse-ocpv && cd
 ```
 
 ### Règles pour toute modification faite par l'équipe
+- **Adaptations faites sur le serveur :** les transmettre à Claude (fichiers modifiés ou ajoutés), qui les intègre dans la version de référence. C'est ainsi que la page de connexion du développeur a été reprise en 1.2.3. Une mise à jour ne supprime jamais un fichier ajouté sur le serveur, mais elle remplace les fichiers modifiés qui font partie du paquet.
 - **Ne pas modifier `public/index.html` à la main.** Demander l'évolution à Claude, qui garde la version de référence. Sinon, la prochaine mise à jour écrasera vos changements.
 - **Format des données :** les ajouts de champs sont libres et rétrocompatibles. Ne jamais renommer ni supprimer les champs existants : `date`, `articles[].origine`, `titre`, `lien`, etc.
 - **Réglages courants :** l'heure de la recherche, les modèles et le nombre de recherches se changent dans `.env` (`ROUTINE_CRON`, `CLAUDE_MODEL*`, `WEB_SEARCH_MAX_USES`), puis `docker compose up -d`.
@@ -225,7 +226,7 @@ Elle utilise l'outil serveur `web_search` de l'API Claude (version réglable par
 
 ### Sécurité
 - La clé API reste sur le serveur (fichier `.env`) ; elle n'est jamais envoyée au navigateur.
-- L'accès se fait par authentification HTTP, toujours derrière HTTPS (Nginx). Chaque personne a son propre compte (`AUTH_USERS`). Chaque édition garde un historique (`journal`) des validations, réouvertures et transmissions, avec l'identifiant de l'auteur.
+- L'accès se fait par une page de connexion (session par cookie sécurisé, 12 h ou 30 jours avec « Rester connecté », 8 tentatives au plus par 15 minutes), toujours derrière HTTPS (Nginx). L'authentification HTTP Basic reste acceptée pour les scripts. Chaque personne a son propre compte (`AUTH_USERS`). Chaque édition garde un historique (`journal`) des validations, réouvertures et transmissions, avec l'identifiant de l'auteur.
 - Le contenu des fiches est inséré dans la page de manière échappée ; les liens sont limités au protocole `https://`.
 
 ### Dépannage
